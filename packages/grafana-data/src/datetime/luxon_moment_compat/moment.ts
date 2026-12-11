@@ -762,6 +762,12 @@ function normalizeZone(zone: string | Zone): Zone {
     return FixedOffsetZone.instance(0);
   }
 
+  // moment-timezone ignores unknown zone names (e.g. a dashboard's "default"), keeping the local zone.
+  // An invalid IANAZone would instead turn the whole DateTime invalid.
+  if (!IANAZone.isValidZone(name)) {
+    return Settings.defaultZone;
+  }
+
   let normalized = easyTzZoneCache.get(name);
 
   if (!normalized) {

@@ -71,6 +71,15 @@ function getBooleanScaleCalculator(field: Field, theme: GrafanaTheme2): ScaleCal
   };
 }
 
+// Number fields can contain numeric strings (e.g. after reducing mixed columns)
+function toNumberOrNull(v: unknown): number | null {
+  if (v == null || v === '') {
+    return null;
+  }
+  const n = Number(v);
+  return Number.isNaN(n) ? null : n;
+}
+
 export function getMinMaxAndDelta(field: Field): NumericRange {
   if (field.type !== FieldType.number) {
     return { min: 0, max: 100, delta: 100 };
@@ -84,10 +93,10 @@ export function getMinMaxAndDelta(field: Field): NumericRange {
     if (field.values && field.values.length) {
       const stats = reduceField({ field, reducers: [ReducerID.min, ReducerID.max] });
       if (!isNumber(min)) {
-        min = stats[ReducerID.min];
+        min = toNumberOrNull(stats[ReducerID.min]);
       }
       if (!isNumber(max)) {
-        max = stats[ReducerID.max];
+        max = toNumberOrNull(stats[ReducerID.max]);
       }
     } else {
       min = 0;

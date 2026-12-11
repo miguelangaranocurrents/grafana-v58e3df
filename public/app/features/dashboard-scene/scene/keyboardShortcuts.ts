@@ -133,7 +133,8 @@ export function setupKeyboardShortcuts(scene: DashboardScene) {
     onTrigger: withFocusedPanel(scene, async (vizPanel: VizPanel) => {
       const url = await tryGetExploreUrlForPanel(vizPanel);
       if (url) {
-        locationService.push(url);
+        // the url includes the sub path, locationService expects it without
+        locationService.push(locationUtil.stripBaseFromUrl(url));
       }
     }),
   });
